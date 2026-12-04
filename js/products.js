@@ -6,7 +6,7 @@
 const PRODUCTS = [
   {
     id: "toggle-noir",
-    name: "The Dealer Kit",
+    name: "Black Kit",
     color: "Noir",
     category: "Ensemble 2 pièces",
     badge: "Best-seller",
