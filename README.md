@@ -4,8 +4,12 @@ Site vitrine + boutique statique pour **HERMANØ**, marque de streetwear marocai
 Slogan : *We Move As One.*
 
 **En ligne :** <https://h1x4x.github.io/hermano-store/>
+**Admin commandes :** <https://h1x4x.github.io/hermano-store/admin/>
 
 Aucune dépendance, aucun build : HTML, CSS et JavaScript natifs.
+
+Les commandes sont archivées dans **Supabase** et consultables dans le tableau de bord
+admin. Voir [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md) pour la configuration.
 
 ---
 
@@ -53,11 +57,16 @@ classique (FTP) : tout est statique.
 
 ```
 hermano-store/
-├── index.html          # page unique (hero, shop, lookbook, histoire, panier, fiche produit)
-├── css/styles.css      # identité visuelle et responsive
-├── js/products.js      # catalogue : produits, variantes, tailles, guide des tailles
-├── js/app.js           # panier, filtres, fiche produit, commande
-└── assets/img/         # photos produits et lookbook
+├── index.html              # page unique (hero, shop, lookbook, histoire, panier, fiche produit)
+├── css/styles.css          # identité visuelle et responsive
+├── js/config.js            # URL + clé publique Supabase, numéro WhatsApp
+├── js/supabase.js          # client Supabase (commandes, connexion admin)
+├── js/products.js          # catalogue : produits, variantes, tailles, guide des tailles
+├── js/app.js               # panier, filtres, fiche produit, commande
+├── admin/                  # tableau de bord commandes (login, stats, statuts, CSV)
+├── supabase/schema.sql     # tables, policies RLS, compte admin
+├── SUPABASE_SETUP.md       # guide de configuration pas à pas
+└── assets/img/             # photos produits et lookbook
 ```
 
 ---
@@ -69,12 +78,12 @@ hermano-store/
 La commande est actuellement envoyée en **DM Instagram** (`@hermano___store`), car aucun
 numéro WhatsApp n'a été fourni.
 
-Pour activer WhatsApp, ouvrez `js/app.js` et remplacez le numéro dans l'objet `STORE` :
+Pour activer WhatsApp, ouvrez `js/config.js` et remplacez le numéro :
 
 ```js
-const STORE = {
-  whatsapp: "2126XXXXXXXX",   // format international, sans "+" ni espaces
+window.HERMANO_CONFIG = {
   ...
+  whatsapp: "2126XXXXXXXX"   // format international, sans "+" ni espaces
 };
 ```
 
@@ -84,6 +93,19 @@ conversation).
 
 Pensez aussi à mettre à jour le bouton « Commander en DM » de la section contact
 (`index.html`) si vous préférez WhatsApp.
+
+### Commandes & admin
+
+1. Suivez [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md) (création du projet, exécution de
+   `supabase/schema.sql`, compte admin, clés dans `js/config.js`).
+2. La boutique enregistre chaque commande dans Supabase **avant** d'ouvrir WhatsApp /
+   Instagram. Si Supabase est indisponible, le parcours de commande continue normalement.
+3. Le tableau de bord est accessible sur `/admin/` : connexion email + mot de passe,
+   statistiques, recherche, filtres par statut, fiche détaillée, mise à jour du statut et
+   export CSV.
+
+Sans configuration Supabase, le tableau de bord affiche un écran de rappel et la boutique
+reste 100 % fonctionnelle via WhatsApp / Instagram.
 
 ### Produits, prix, tailles
 
@@ -110,7 +132,10 @@ ainsi que les polices Archivo (titres) et Bodoni Moda (italiques éditoriales).
   quantité, guide des tailles, composition.
 - Filtres de collection (tout, nouveautés, best-sellers, éditions limitées).
 - Lookbook horizontal avec navigation clavier et flèches.
-- Commande sans backend : récapitulatif formaté → WhatsApp ou DM Instagram.
+- Commande : récapitulatif formaté → WhatsApp ou DM Instagram, et enregistrement dans
+  Supabase (si configuré).
+- Admin : connexion sécurisée, statistiques, recherche, filtres, fiche commande, statuts,
+  export CSV, rafraîchissement automatique.
 - Responsive, menu mobile plein écran, animations au scroll, respect de
   `prefers-reduced-motion`.
 
@@ -119,9 +144,10 @@ ainsi que les polices Archivo (titres) et Bodoni Moda (italiques éditoriales).
 ## À faire avant la mise en ligne
 
 - [ ] Renseigner le vrai numéro WhatsApp (ou assumer le parcours 100 % Instagram DM).
+- [ ] Configurer Supabase et créer le compte admin (voir `SUPABASE_SETUP.md`).
 - [ ] Vérifier les prix, compositions et stocks dans `js/products.js`.
 - [ ] Remplacer les photos si de nouveaux coloris sortent (mêmes noms de fichiers ou
       mettre à jour `PRODUCTS`).
 - [ ] Ajouter un nom de domaine et les balises Open Graph définitives.
-- [ ] (Optionnel) Brancher un vrai moyen de paiement / une base de commandes si le volume
-      dépasse la gestion manuelle par DM.
+- [ ] (Optionnel) Brancher un vrai moyen de paiement si le volume dépasse la gestion
+      manuelle des commandes.

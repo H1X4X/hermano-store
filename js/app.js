@@ -8,13 +8,13 @@
 
   /* ------------------------------------------------------------------
      CONFIG BOUTIQUE
-     Remplace le numéro WhatsApp ci-dessous par celui de la boutique,
-     au format international sans "+" (ex. Maroc : 2126XXXXXXXX).
-     Tant qu'il n'est pas configuré, la commande bascule proprement
-     vers le DM Instagram (@hermano___store).
+     Le numéro WhatsApp et les clés Supabase vivent dans js/config.js.
+     Tant que le numéro n'est pas configuré, la commande bascule
+     proprement vers le DM Instagram (@hermano___store).
   ------------------------------------------------------------------ */
+  const CFG = window.HERMANO_CONFIG || {};
   const STORE = {
-    whatsapp: "212600000000",
+    whatsapp: String(CFG.whatsapp || "212600000000").replace(/\D/g, ""),
     instagram: "https://www.instagram.com/hermano___store/",
     instagramDM: "https://ig.me/m/hermano___store",
     currency: "DH",
@@ -511,9 +511,44 @@
       .join("\n");
   }
 
+  function buildOrderPayload(formData) {
+    const items = state.cart.map((item) => {
+      const product = getProduct(item.productId);
+      const variant = getVariant(product, item.variantId);
+      return {
+        product_id: product.id,
+        name: product.name,
+        variant: variant.label,
+        size: item.size,
+        qty: item.qty,
+        unit_price: variant.price,
+        line_total: variant.price * item.qty
+      };
+    });
+
+    return {
+      customer_name: String(formData.get("name") || "").trim(),
+      phone: String(formData.get("phone") || "").trim(),
+      city: String(formData.get("city") || "").trim(),
+      address: String(formData.get("address") || "").trim(),
+      notes: String(formData.get("notes") || "").trim() || null,
+      items,
+      subtotal: cartSubtotal(),
+      source: "site"
+    };
+  }
+
   async function sendOrder(formData) {
     const message = buildOrderMessage(formData);
     const encoded = encodeURIComponent(message);
+
+    /* Enregistre la demande dans Supabase sans retarder l'ouverture de
+       WhatsApp. Le fetch continue même si l'onglet change. */
+    if (window.HermanoDB && HermanoDB.configured) {
+      HermanoDB.insertOrder(buildOrderPayload(formData)).catch(() => {
+        /* la commande reste possible via WhatsApp / Instagram */
+      });
+    }
 
     if (WA_CONFIGURED) {
       window.open(

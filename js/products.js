@@ -11,8 +11,7 @@ const PRODUCTS = [
     category: "Ensemble 2 pièces",
     badge: "Best-seller",
     tags: ["bestseller"],
-    price: 790,
-    compareAt: 890,
+    price: 349,
     swatch: "#141210",
     images: [
       "noir-model-1.jpg",
@@ -33,20 +32,20 @@ const PRODUCTS = [
       "Lavage à 30°, séchage à l'air libre"
     ],
     variants: [
-      { id: "set", label: "Ensemble complet", price: 790 },
-      { id: "hoodie", label: "Hoodie seul", price: 450 },
-      { id: "pants", label: "Jogger seul", price: 390 }
+      { id: "set", label: "Ensemble complet", price: 349 },
+      { id: "hoodie", label: "Hoodie seul", price: 249 },
+      { id: "pants", label: "Jogger seul", price: 199 }
     ],
     sizes: ["S", "M", "L", "XL", "XXL"]
   },
   {
     id: "casablanca-2030",
-    name: "Casablanca 2030",
+    name: "+212",
     color: "Gris chiné",
     category: "Ensemble 2 pièces",
     badge: "Nouveau",
     tags: ["new"],
-    price: 790,
+    price: 349,
     swatch: "#b9b7b0",
     images: [
       "grey-model-1.jpg",
@@ -67,9 +66,9 @@ const PRODUCTS = [
       "Lavage à 30° sur l'envers"
     ],
     variants: [
-      { id: "set", label: "Ensemble complet", price: 790 },
-      { id: "hoodie", label: "Hoodie seul", price: 450 },
-      { id: "pants", label: "Jogger seul", price: 390 }
+      { id: "set", label: "Ensemble complet", price: 349 },
+      { id: "hoodie", label: "Hoodie seul", price: 249 },
+      { id: "pants", label: "Jogger seul", price: 199 }
     ],
     sizes: ["S", "M", "L", "XL", "XXL"]
   },
@@ -80,7 +79,7 @@ const PRODUCTS = [
     category: "Ensemble 2 pièces",
     badge: "Édition limitée",
     tags: ["limited", "bestseller"],
-    price: 820,
+    price: 349,
     swatch: "#3d1b26",
     images: [
       "burgundy-model-front.jpg",
@@ -101,9 +100,9 @@ const PRODUCTS = [
       "Édition limitée — tirage unique"
     ],
     variants: [
-      { id: "set", label: "Ensemble complet", price: 820 },
-      { id: "hoodie", label: "Hoodie seul", price: 470 },
-      { id: "pants", label: "Jogger seul", price: 400 }
+      { id: "set", label: "Ensemble complet", price: 349 },
+      { id: "hoodie", label: "Hoodie seul", price: 249 },
+      { id: "pants", label: "Jogger seul", price: 199 }
     ],
     sizes: ["S", "M", "L", "XL", "XXL"]
   },
@@ -114,7 +113,7 @@ const PRODUCTS = [
     category: "Ensemble 2 pièces",
     badge: "Nouveau",
     tags: ["new", "limited"],
-    price: 820,
+    price: 349,
     swatch: "#2b1c16",
     images: [
       "espresso-back.jpg",
@@ -134,9 +133,9 @@ const PRODUCTS = [
       "Lavage à 30°, repassage doux"
     ],
     variants: [
-      { id: "set", label: "Ensemble complet", price: 820 },
-      { id: "hoodie", label: "Hoodie seul", price: 470 },
-      { id: "pants", label: "Jogger seul", price: 400 }
+      { id: "set", label: "Ensemble complet", price: 349 },
+      { id: "hoodie", label: "Hoodie seul", price: 249 },
+      { id: "pants", label: "Jogger seul", price: 199 }
     ],
     sizes: ["S", "M", "L", "XL", "XXL"]
   }

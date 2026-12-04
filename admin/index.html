@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — HERMANØ</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#161311">
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23161311'/%3E%3Cpath d='M32 10l4.4 13.6L50 28l-13.6 4.4L32 46l-4.4-13.6L14 28l13.6-4.4z' fill='%23efeae1'/%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400;1,6..96,500&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin-body">
+
+  <!-- ===================== SETUP ===================== -->
+  <section class="admin-gate" id="setupScreen" hidden>
+    <div class="gate-card">
+      <a class="gate-brand" href="../index.html">HERMANØ <span>admin</span></a>
+      <p class="gate-eyebrow">Configuration</p>
+      <h1>Connecte Supabase</h1>
+      <p class="gate-lead">
+        Le tableau de bord a besoin d'un projet Supabase pour enregistrer les commandes.
+        Cinq minutes suffisent.
+      </p>
+      <ol class="setup-steps">
+        <li>Crée un projet gratuit sur <a href="https://supabase.com" target="_blank" rel="noopener">supabase.com</a>.</li>
+        <li>Dans <strong>SQL Editor</strong>, exécute <code>supabase/schema.sql</code>.</li>
+        <li>Crée l'utilisateur admin dans <strong>Authentication → Users</strong>, puis ajoute-le à la table <code>admins</code>.</li>
+        <li>Colle l'<strong>URL du projet</strong> et la clé <strong>anon public</strong> dans <code>js/config.js</code>.</li>
+      </ol>
+      <a class="gate-btn" href="https://github.com/H1X4X/hermano-store/blob/main/SUPABASE_SETUP.md" target="_blank" rel="noopener">
+        Ouvrir le guide complet ↗
+      </a>
+      <a class="gate-back" href="../index.html">← Retour à la boutique</a>
+    </div>
+  </section>
+
+  <!-- ===================== LOGIN ===================== -->
+  <section class="admin-gate" id="loginScreen" hidden>
+    <div class="gate-card">
+      <a class="gate-brand" href="../index.html">HERMANØ <span>admin</span></a>
+      <p class="gate-eyebrow">Espace privé</p>
+      <h1>Connexion</h1>
+      <p class="gate-lead">Connecte-toi pour suivre et gérer les commandes.</p>
+
+      <form class="login-form" id="loginForm">
+        <label>
+          <span>Email</span>
+          <input type="email" name="email" required autocomplete="username" placeholder="admin@hermano.ma">
+        </label>
+        <label>
+          <span>Mot de passe</span>
+          <input type="password" name="password" required autocomplete="current-password" placeholder="••••••••">
+        </label>
+        <button class="gate-btn" type="submit" id="loginBtn">Se connecter</button>
+        <p class="login-error" id="loginError" role="alert" hidden></p>
+      </form>
+
+      <a class="gate-back" href="../index.html">← Retour à la boutique</a>
+    </div>
+  </section>
+
+  <!-- ===================== DASHBOARD ===================== -->
+  <div class="admin-shell" id="dashboard" hidden>
+
+    <aside class="admin-side">
+      <a class="admin-brand" href="../index.html">
+        HERMANØ <span>admin</span>
+      </a>
+
+      <nav class="admin-nav" aria-label="Navigation admin">
+        <button class="admin-nav-link is-active" type="button">
+          Commandes
+          <span class="nav-count" id="navNewCount">0</span>
+        </button>
+      </nav>
+
+      <div class="admin-side-foot">
+        <a class="admin-shop-link" href="../index.html" target="_blank" rel="noopener">Voir la boutique ↗</a>
+        <span class="admin-user" id="adminEmail"></span>
+        <button class="admin-logout" id="logoutBtn" type="button">Déconnexion</button>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <header class="admin-top">
+        <div>
+          <p class="admin-eyebrow">Tableau de bord</p>
+          <h1>Commandes</h1>
+          <p class="admin-sub" id="ordersSummary">0 demande</p>
+        </div>
+        <div class="admin-actions">
+          <span class="admin-sync" id="lastSync"></span>
+          <button class="admin-btn" id="refreshBtn" type="button">Actualiser</button>
+          <button class="admin-btn" id="exportBtn" type="button">Exporter CSV</button>
+        </div>
+      </header>
+
+      <section class="admin-stats" aria-label="Statistiques">
+        <article class="stat-card">
+          <span>Nouvelles</span>
+          <strong id="statNew">0</strong>
+          <small>demandes à traiter</small>
+        </article>
+        <article class="stat-card">
+          <span>Confirmées</span>
+          <strong id="statConfirmed">0</strong>
+          <small>à préparer</small>
+        </article>
+        <article class="stat-card">
+          <span>Livrées</span>
+          <strong id="statDelivered">0</strong>
+          <small>commandes terminées</small>
+        </article>
+        <article class="stat-card stat-card-dark">
+          <span>CA livré</span>
+          <strong id="statRevenue">0 DH</strong>
+          <small>hors annulées</small>
+        </article>
+      </section>
+
+      <section class="admin-panel">
+        <div class="admin-toolbar">
+          <div class="admin-tabs" id="statusTabs" role="group" aria-label="Filtrer par statut">
+            <button class="admin-tab is-active" type="button" data-status="all">Toutes</button>
+            <button class="admin-tab" type="button" data-status="new">Nouvelles</button>
+            <button class="admin-tab" type="button" data-status="confirmed">Confirmées</button>
+            <button class="admin-tab" type="button" data-status="shipped">Expédiées</button>
+            <button class="admin-tab" type="button" data-status="delivered">Livrées</button>
+            <button class="admin-tab" type="button" data-status="cancelled">Annulées</button>
+          </div>
+
+          <label class="admin-search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M16 16l4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <input id="searchInput" type="search" placeholder="Nom, téléphone, ville, n°…" autocomplete="off">
+          </label>
+        </div>
+
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>N° / Date</th>
+                <th>Client</th>
+                <th>Articles</th>
+                <th>Total</th>
+                <th>Statut</th>
+                <th><span class="sr-only">Action</span></th>
+              </tr>
+            </thead>
+            <tbody id="ordersBody"></tbody>
+          </table>
+
+          <div class="admin-empty" id="ordersEmpty" hidden>
+            <span class="admin-empty-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M9 10V7a3 3 0 0 1 6 0v3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+            </span>
+            <h3>Aucune commande</h3>
+            <p>Les nouvelles demandes apparaîtront ici automatiquement.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ===================== ORDER MODAL ===================== -->
+  <div class="admin-modal" id="orderModal" aria-hidden="true">
+    <div class="admin-modal-backdrop" data-close-order></div>
+    <div class="admin-modal-panel" role="dialog" aria-modal="true" aria-labelledby="orderModalTitle">
+      <button class="admin-modal-close" type="button" data-close-order aria-label="Fermer">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+      <div id="orderDetail"></div>
+    </div>
+  </div>
+
+  <div class="admin-toast" id="adminToast" role="status" aria-live="polite"></div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/supabase.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
