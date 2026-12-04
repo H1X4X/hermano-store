@@ -3,6 +3,8 @@
 Site vitrine + boutique statique pour **HERMANØ**, marque de streetwear marocaine née à Errachidia.
 Slogan : *We Move As One.*
 
+**En ligne :** <https://h1x4x.github.io/hermano-store/>
+
 Aucune dépendance, aucun build : HTML, CSS et JavaScript natifs.
 
 ---
@@ -27,12 +29,23 @@ tout fonctionne en `file://` (les images sont locales, le panier utilise `localS
 
 ### En production
 
-Le dossier `hermano-store/` est autonome. Déposez-le tel quel sur :
+Le site est déjà publié sur **GitHub Pages** :
 
-- **Netlify / Vercel** — glisser-déposer le dossier, ou connecter le dépôt avec
-  `hermano-store` comme *publish directory*.
-- **GitHub Pages** — pousser le contenu du dossier sur la branche `gh-pages`.
-- **Hébergement classique** — envoyer le dossier par FTP.
+- Dépôt : <https://github.com/H1X4X/hermano-store>
+- URL : <https://h1x4x.github.io/hermano-store/>
+
+Pour mettre à jour le site, il suffit de pousser sur `main` :
+
+```bash
+git add -A
+git commit -m "Mise à jour de la boutique"
+git push
+```
+
+GitHub Pages reconstruit automatiquement le site en une minute environ.
+
+Le dossier reste également portable vers **Netlify**, **Vercel** ou un hébergement
+classique (FTP) : tout est statique.
 
 ---
 
