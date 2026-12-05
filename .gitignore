@@ -1,5 +1,0 @@
-# Secrets locaux — ne jamais publier
-supabase/*.local.md
-.env
-.env.*
-node_modules/
