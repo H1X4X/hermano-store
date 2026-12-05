@@ -1631,6 +1631,49 @@ body.cart-open .cart-drawer {
   margin-bottom: 12px;
 }
 
+.order-success {
+  flex: 1;
+  min-height: 320px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+  padding: 40px 20px;
+}
+
+.order-success-icon {
+  width: 64px;
+  height: 64px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  margin-bottom: 10px;
+  color: var(--oxblood);
+}
+
+.order-success-icon svg {
+  width: 26px;
+  height: 26px;
+}
+
+.order-success h4 {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 21px;
+  font-weight: 400;
+}
+
+.order-success p {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+  max-width: 32ch;
+  margin-bottom: 12px;
+}
+
 .cart-item {
   display: grid;
   grid-template-columns: 78px 1fr;
@@ -1825,17 +1868,19 @@ body.cart-open .cart-drawer {
   color: var(--muted);
 }
 
-.checkout-alt {
-  text-align: center;
-  font-size: 9px;
-  letter-spacing: 0.06em;
-  color: var(--muted);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.checkout-error {
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--oxblood);
 }
 
-.checkout-alt:hover {
-  color: var(--ink);
+.checkout-error[hidden] {
+  display: none;
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: wait;
 }
 
 /* ---------- 10. MODAL PRODUIT ---------- */

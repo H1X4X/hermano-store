@@ -378,13 +378,13 @@
         <form class="checkout-form" id="checkoutForm" hidden>
           <div class="form-row">
             <input name="name" required placeholder="Nom complet" autocomplete="name">
-            <input name="phone" required type="tel" placeholder="Téléphone (WhatsApp)" autocomplete="tel">
+            <input name="phone" required type="tel" placeholder="Téléphone" autocomplete="tel">
           </div>
           <input name="city" required placeholder="Ville" autocomplete="address-level2">
           <textarea name="address" required rows="2" placeholder="Adresse complète"></textarea>
           <textarea name="notes" rows="2" placeholder="Note — taille, couleur, repère… (optionnel)"></textarea>
-          <button class="btn btn-dark btn-block" type="submit">Envoyer sur WhatsApp</button>
-          <a class="checkout-alt" href="https://ig.me/m/hermano___store" target="_blank" rel="noopener">ou envoyer la commande par Instagram DM</a>
+          <p class="checkout-error" id="checkoutError" role="alert" hidden></p>
+          <button class="btn btn-dark btn-block" type="submit">Confirmer la commande</button>
         </form>
       </div>
     </div>
@@ -403,9 +403,9 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/config.js?v=20261205a" defer></script>
-  <script src="js/supabase.js?v=20261205a" defer></script>
-  <script src="js/products.js?v=20261205a" defer></script>
-  <script src="js/app.js?v=20261205a" defer></script>
+  <script src="js/config.js?v=20261205b" defer></script>
+  <script src="js/supabase.js?v=20261205b" defer></script>
+  <script src="js/products.js?v=20261205b" defer></script>
+  <script src="js/app.js?v=20261205b" defer></script>
 </body>
 </html>

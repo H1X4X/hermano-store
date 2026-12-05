@@ -8,9 +8,5 @@
 
 window.HERMANO_CONFIG = {
   supabaseUrl: "https://qlenxfxczqawwhxugdtx.supabase.co",
-  supabaseAnonKey: "sb_publishable_Ug1Fc6PlwIsR4J9i95CEHg_XaRkneJv",
-
-  /* Numéro WhatsApp de la boutique, format international sans « + ».
-     Laisser 212600000000 pour basculer sur le DM Instagram. */
-  whatsapp: "212600000000"
+  supabaseAnonKey: "sb_publishable_Ug1Fc6PlwIsR4J9i95CEHg_XaRkneJv"
 };

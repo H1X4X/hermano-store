@@ -1,6 +1,7 @@
 /* ==========================================================================
    HERMANØ — Logique boutique
-   Panier (localStorage), fiche produit, filtres, commande WhatsApp / Instagram
+   Panier (localStorage), fiche produit, filtres, commande enregistrée
+   dans Supabase avec confirmation affichée à l'acheteur.
    ========================================================================== */
 
 (() => {
@@ -8,21 +9,14 @@
 
   /* ------------------------------------------------------------------
      CONFIG BOUTIQUE
-     Le numéro WhatsApp et les clés Supabase vivent dans js/config.js.
-     Tant que le numéro n'est pas configuré, la commande bascule
-     proprement vers le DM Instagram (@hermano___store).
+     Les clés Supabase vivent dans js/config.js. La commande est
+     enregistrée puis confirmée sur place — aucun renvoi externe.
   ------------------------------------------------------------------ */
   const CFG = window.HERMANO_CONFIG || {};
   const STORE = {
-    whatsapp: String(CFG.whatsapp || "212600000000").replace(/\D/g, ""),
-    instagram: "https://www.instagram.com/hermano___store/",
-    instagramDM: "https://ig.me/m/hermano___store",
     currency: "DH",
     freeShippingAt: 900
   };
-
-  const WA_CONFIGURED =
-    /^\d{10,15}$/.test(STORE.whatsapp) && STORE.whatsapp !== "212600000000";
 
   const CART_KEY = "hermano_cart_v1";
   const FREE_SHIP = STORE.freeShippingAt;
@@ -56,6 +50,8 @@
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
   const bagIcon =
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M9 10V7a3 3 0 0 1 6 0v3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
+  const checkIcon =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
   /* ---------------------------- Éléments ---------------------------- */
   const els = {
@@ -97,6 +93,8 @@
     qty: 1,
     imageIndex: 0,
     checkoutOpen: false,
+    orderSuccess: null,
+    submitting: false,
     lastFocus: null
   };
 
@@ -142,6 +140,23 @@
     const count = cartCount();
     els.cartCount.textContent = count;
     els.cartCount.classList.toggle("is-empty", count === 0);
+
+    if (state.orderSuccess) {
+      els.cartTitle.textContent = "Commande confirmée";
+      els.cartBody.innerHTML = `
+        <div class="order-success">
+          <span class="order-success-icon">${checkIcon}</span>
+          <h4>Commande enregistrée</h4>
+          <p>Merci ${escapeHTML(state.orderSuccess.name)}. Ta commande est bien reçue — nous t'appelons au ${escapeHTML(state.orderSuccess.phone)} pour confirmer la livraison.</p>
+          <button class="btn btn-dark" type="button" data-success-shop>Continuer les achats</button>
+        </div>`;
+      els.cartFoot.hidden = true;
+      els.checkoutForm.hidden = true;
+      state.checkoutOpen = false;
+      els.checkoutToggle.textContent = "Passer commande";
+      return;
+    }
+
     els.cartTitle.textContent = `${count} article${count > 1 ? "s" : ""}`;
 
     if (!state.cart.length) {
@@ -239,6 +254,7 @@
       });
     }
 
+    state.orderSuccess = null;
     saveCart();
     renderCart();
     closeModal();
@@ -482,33 +498,16 @@
   }
 
   /* ---------------------------- Commande ---------------------------- */
-  function buildOrderMessage(formData) {
-    const lines = state.cart.map((item) => {
-      const product = getProduct(item.productId);
-      const variant = getVariant(product, item.variantId);
-      return `• ${product.name} — ${variant.label} / Taille ${item.size} ×${item.qty} — ${money(variant.price * item.qty)}`;
-    });
+  function showCheckoutError(message) {
+    const box = $("#checkoutError");
+    if (!box) return;
+    box.textContent = message;
+    box.hidden = false;
+  }
 
-    const notes = String(formData.get("notes") || "").trim();
-
-    return [
-      "Bonjour HERMANØ 👋",
-      "Je souhaite passer commande :",
-      "",
-      ...lines,
-      "",
-      `Sous-total : ${money(cartSubtotal())}`,
-      "",
-      `Nom : ${String(formData.get("name") || "").trim()}`,
-      `Téléphone : ${String(formData.get("phone") || "").trim()}`,
-      `Ville : ${String(formData.get("city") || "").trim()}`,
-      `Adresse : ${String(formData.get("address") || "").trim()}`,
-      notes ? `Note : ${notes}` : "",
-      "",
-      "Merci !"
-    ]
-      .filter(Boolean)
-      .join("\n");
+  function hideCheckoutError() {
+    const box = $("#checkoutError");
+    if (box) box.hidden = true;
   }
 
   function buildOrderPayload(formData) {
@@ -539,38 +538,49 @@
   }
 
   async function sendOrder(formData) {
-    const message = buildOrderMessage(formData);
-    const encoded = encodeURIComponent(message);
+    if (state.submitting) return;
 
-    /* Enregistre la demande dans Supabase sans retarder l'ouverture de
-       WhatsApp. Le fetch continue même si l'onglet change. */
-    if (window.HermanoDB && HermanoDB.configured) {
-      HermanoDB.insertOrder(buildOrderPayload(formData)).catch(() => {
-        /* la commande reste possible via WhatsApp / Instagram */
-      });
+    const submit = els.checkoutForm.querySelector('button[type="submit"]');
+    const label = submit ? submit.textContent : "";
+
+    state.submitting = true;
+    hideCheckoutError();
+    if (submit) {
+      submit.disabled = true;
+      submit.textContent = "Enregistrement…";
     }
 
-    if (WA_CONFIGURED) {
-      window.open(
-        `https://wa.me/${STORE.whatsapp}?text=${encoded}`,
-        "_blank",
-        "noopener"
+    const payload = buildOrderPayload(formData);
+
+    try {
+      if (!window.HermanoDB || !HermanoDB.configured) {
+        throw new Error("Supabase n'est pas configuré.");
+      }
+
+      await HermanoDB.insertOrder(payload);
+
+      /* Commande enregistrée : on garde le panier ouvert sur une
+         confirmation, sans redirection WhatsApp / Instagram. */
+      state.orderSuccess = {
+        name: payload.customer_name,
+        phone: payload.phone
+      };
+      state.cart = [];
+      saveCart();
+      els.checkoutForm.reset();
+      renderCart();
+      showToast("Commande enregistrée");
+    } catch (error) {
+      showCheckoutError(
+        "La commande n'a pas pu être enregistrée. Vérifie ta connexion puis réessaie."
       );
-      showToast("Commande prête — finalise sur WhatsApp");
-    } else {
-      window.open(STORE.instagramDM, "_blank", "noopener");
-      try {
-        await navigator.clipboard.writeText(message);
-        showToast("Commande copiée — colle-la dans le DM Instagram");
-      } catch (error) {
-        showToast("Ta commande est prête — envoie-la en DM Instagram");
+    } finally {
+      state.submitting = false;
+      if (submit) {
+        submit.disabled = false;
+        submit.textContent = label;
       }
     }
-
-    state.cart = [];
-    saveCart();
-    renderCart();
-    closeCart();
   }
 
   /* ---------------------------- Écouteurs ---------------------------- */
@@ -637,6 +647,15 @@
         return;
       }
 
+      if (event.target.closest("[data-success-shop]")) {
+        state.orderSuccess = null;
+        renderCart();
+        closeCart();
+        const shop = $("#shop");
+        if (shop) shop.scrollIntoView({ behavior: "smooth" });
+        return;
+      }
+
       const action = event.target.closest("[data-cart-action]");
       if (!action) return;
       const item = action.closest(".cart-item");
@@ -654,6 +673,7 @@
       els.checkoutToggle.textContent = state.checkoutOpen
         ? "Masquer le formulaire"
         : "Passer commande";
+      hideCheckoutError();
       if (state.checkoutOpen) {
         const firstInput = els.checkoutForm.querySelector("input");
         if (firstInput) firstInput.focus();
@@ -773,17 +793,6 @@
         closeMenu();
       }
     });
-
-    /* Lien Instagram DM du formulaire */
-    const alt = els.checkoutForm.querySelector(".checkout-alt");
-    if (alt) alt.href = STORE.instagramDM;
-
-    /* Si WhatsApp n'est pas configuré, on adapte le libellé */
-    if (!WA_CONFIGURED) {
-      const submit = els.checkoutForm.querySelector('button[type="submit"]');
-      if (submit) submit.textContent = "Envoyer la commande";
-      if (alt) alt.textContent = "la commande s'ouvre aussi en DM Instagram";
-    }
   }
 
   /* ---------------------------- Reveal ---------------------------- */

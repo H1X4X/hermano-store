@@ -60,7 +60,7 @@ classique (FTP) : tout est statique.
 hermano-store/
 ├── index.html              # page unique (hero, shop, lookbook, histoire, panier, fiche produit)
 ├── css/styles.css          # identité visuelle et responsive
-├── js/config.js            # URL + clé publique Supabase, numéro WhatsApp
+├── js/config.js            # URL + clé publique Supabase
 ├── js/supabase.js          # client Supabase (commandes, connexion admin)
 ├── js/products.js          # catalogue : produits, variantes, tailles, guide des tailles
 ├── js/app.js               # panier, filtres, fiche produit, commande
@@ -74,26 +74,14 @@ hermano-store/
 
 ## Personnaliser
 
-### Numéro WhatsApp
+### Confirmation de commande
 
-La commande est actuellement envoyée en **DM Instagram** (`@hermano___store`), car aucun
-numéro WhatsApp n'a été fourni.
+La commande est enregistrée dans Supabase, puis une confirmation s'affiche directement
+dans le panier : « Commande enregistrée », avec le nom et le téléphone du client. Aucun
+renvoi vers WhatsApp ou Instagram n'est déclenché.
 
-Pour activer WhatsApp, ouvrez `js/config.js` et remplacez le numéro :
-
-```js
-window.HERMANO_CONFIG = {
-  ...
-  whatsapp: "2126XXXXXXXX"   // format international, sans "+" ni espaces
-};
-```
-
-Tant que la valeur reste `212600000000`, le site bascule automatiquement vers le DM
-Instagram (la commande est copiée dans le presse-papiers pour être collée dans la
-conversation).
-
-Pensez aussi à mettre à jour le bouton « Commander en DM » de la section contact
-(`index.html`) si vous préférez WhatsApp.
+Le bouton « Commander en DM » de la section contact reste disponible pour les clients qui
+souhaitent poser une question avant d'acheter.
 
 ### Commandes & admin
 
@@ -101,8 +89,9 @@ Le projet Supabase est déjà configuré (région Europe West), le schéma est i
 compte admin est créé. Les identifiants du compte admin sont conservés dans un fichier
 local non versionné (`supabase/PROJECT_CREDENTIALS.local.md`).
 
-1. La boutique enregistre chaque commande dans Supabase **avant** d'ouvrir WhatsApp /
-   Instagram. Si Supabase est indisponible, le parcours de commande continue normalement.
+1. La boutique enregistre chaque commande dans Supabase, puis affiche une confirmation au
+   client. Si l'enregistrement échoue, un message d'erreur invite à réessayer — aucune
+   commande n'est perdue silencieusement.
 2. Le tableau de bord est accessible sur `/admin/` : connexion email + mot de passe,
    statistiques, recherche, filtres par statut, fiche détaillée, mise à jour du statut et
    export CSV.
@@ -111,8 +100,8 @@ local non versionné (`supabase/PROJECT_CREDENTIALS.local.md`).
 Pour recréer l'intégration sur un autre projet Supabase, suivez
 [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md) (schéma SQL, compte admin, clés publiques).
 
-Sans configuration Supabase, le tableau de bord affiche un écran de rappel et la boutique
-reste 100 % fonctionnelle via WhatsApp / Instagram.
+Sans configuration Supabase, le tableau de bord affiche un écran de rappel et la validation
+de commande affiche une erreur : Supabase est nécessaire pour enregistrer les commandes.
 
 ### Produits, prix, tailles
 
@@ -139,8 +128,8 @@ ainsi que les polices Archivo (titres) et Bodoni Moda (italiques éditoriales).
   quantité, guide des tailles, composition.
 - Filtres de collection (tout, nouveautés, best-sellers, éditions limitées).
 - Lookbook horizontal avec navigation clavier et flèches.
-- Commande : récapitulatif formaté → WhatsApp ou DM Instagram, et enregistrement dans
-  Supabase (si configuré).
+- Commande : formulaire client → enregistrement Supabase → confirmation affichée dans le
+  panier, sans redirection externe.
 - Admin : connexion sécurisée, statistiques, recherche, filtres, fiche commande, statuts,
   export CSV, rafraîchissement automatique.
 - Responsive, menu mobile plein écran, animations au scroll, respect de
@@ -150,7 +139,7 @@ ainsi que les polices Archivo (titres) et Bodoni Moda (italiques éditoriales).
 
 ## À faire avant la mise en ligne
 
-- [ ] Renseigner le vrai numéro WhatsApp (ou assumer le parcours 100 % Instagram DM).
+- [x] Enregistrer les commandes dans Supabase et afficher une confirmation au client.
 - [x] Configurer Supabase et créer le compte admin (voir `SUPABASE_SETUP.md`).
 - [ ] Vérifier les prix, compositions et stocks dans `js/products.js`.
 - [ ] Remplacer les photos si de nouveaux coloris sortent (mêmes noms de fichiers ou

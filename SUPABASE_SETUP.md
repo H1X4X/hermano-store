@@ -6,11 +6,11 @@ elle-même. **Supabase** fournit la base Postgres et la connexion admin, gratuit
 Une fois branché :
 
 - chaque commande envoyée depuis la boutique est enregistrée dans la table `orders` ;
-- le client continue vers WhatsApp (ou le DM Instagram) comme avant ;
+- le client voit une confirmation « Commande enregistrée » directement dans le panier ;
 - le tableau de bord **`/admin/`** permet de voir, filtrer, traiter et exporter les commandes.
 
-> Le site fonctionne sans Supabase : les commandes passent simplement par WhatsApp /
-> Instagram et ne sont pas archivées.
+> Supabase est nécessaire pour valider une commande : sans lui, le formulaire affiche une
+> erreur et rien n'est enregistré.
 
 ---
 
@@ -93,9 +93,7 @@ Ouvre [`js/config.js`](js/config.js) et remplis :
 ```js
 window.HERMANO_CONFIG = {
   supabaseUrl: "https://xxxxxxxxxxxx.supabase.co",
-  supabaseAnonKey: "sb_publishable_...",
-
-  whatsapp: "212600000000"
+  supabaseAnonKey: "sb_publishable_..."
 };
 ```
 
