@@ -8,8 +8,9 @@ Slogan : *We Move As One.*
 
 Aucune dépendance, aucun build : HTML, CSS et JavaScript natifs.
 
-Les commandes sont archivées dans **Supabase** et consultables dans le tableau de bord
-admin. Voir [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md) pour la configuration.
+Le projet **Supabase** est déjà connecté : chaque commande est archivée en base et
+consultable dans le tableau de bord admin. Voir [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md)
+pour recréer l'intégration sur un autre projet.
 
 ---
 
@@ -96,13 +97,19 @@ Pensez aussi à mettre à jour le bouton « Commander en DM » de la section con
 
 ### Commandes & admin
 
-1. Suivez [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md) (création du projet, exécution de
-   `supabase/schema.sql`, compte admin, clés dans `js/config.js`).
-2. La boutique enregistre chaque commande dans Supabase **avant** d'ouvrir WhatsApp /
+Le projet Supabase est déjà configuré (région Europe West), le schéma est installé et le
+compte admin est créé. Les identifiants du compte admin sont conservés dans un fichier
+local non versionné (`supabase/PROJECT_CREDENTIALS.local.md`).
+
+1. La boutique enregistre chaque commande dans Supabase **avant** d'ouvrir WhatsApp /
    Instagram. Si Supabase est indisponible, le parcours de commande continue normalement.
-3. Le tableau de bord est accessible sur `/admin/` : connexion email + mot de passe,
+2. Le tableau de bord est accessible sur `/admin/` : connexion email + mot de passe,
    statistiques, recherche, filtres par statut, fiche détaillée, mise à jour du statut et
    export CSV.
+3. Les inscriptions publiques Supabase sont désactivées : seul le compte admin existe.
+
+Pour recréer l'intégration sur un autre projet Supabase, suivez
+[`SUPABASE_SETUP.md`](SUPABASE_SETUP.md) (schéma SQL, compte admin, clés publiques).
 
 Sans configuration Supabase, le tableau de bord affiche un écran de rappel et la boutique
 reste 100 % fonctionnelle via WhatsApp / Instagram.
@@ -144,7 +151,7 @@ ainsi que les polices Archivo (titres) et Bodoni Moda (italiques éditoriales).
 ## À faire avant la mise en ligne
 
 - [ ] Renseigner le vrai numéro WhatsApp (ou assumer le parcours 100 % Instagram DM).
-- [ ] Configurer Supabase et créer le compte admin (voir `SUPABASE_SETUP.md`).
+- [x] Configurer Supabase et créer le compte admin (voir `SUPABASE_SETUP.md`).
 - [ ] Vérifier les prix, compositions et stocks dans `js/products.js`.
 - [ ] Remplacer les photos si de nouveaux coloris sortent (mêmes noms de fichiers ou
       mettre à jour `PRODUCTS`).
