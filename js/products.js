@@ -50,7 +50,7 @@ const PRODUCTS = [
     images: [
       "grey-model-1.jpg",
       "grey-back.jpg",
-      "grey-flat-1.jpg",
+      "grey-flat-2.jpg",
       "grey-detail.jpg",
       "grey-fit.jpg"
     ],
