@@ -36,7 +36,7 @@ const PRODUCTS = [
       { id: "hoodie", label: "Hoodie seul", price: 249 },
       { id: "pants", label: "Jogger seul", price: 199 }
     ],
-    sizes: ["S", "M", "L", "XL", "XXL"]
+    sizes: ["S", "M", "L", "XL"]
   },
   {
     id: "casablanca-2030",
@@ -70,7 +70,7 @@ const PRODUCTS = [
       { id: "hoodie", label: "Hoodie seul", price: 249 },
       { id: "pants", label: "Jogger seul", price: 199 }
     ],
-    sizes: ["S", "M", "L", "XL", "XXL"]
+    sizes: ["S", "M", "L", "XL"]
   },
   {
     id: "little-things",
@@ -104,7 +104,7 @@ const PRODUCTS = [
       { id: "hoodie", label: "Hoodie seul", price: 249 },
       { id: "pants", label: "Jogger seul", price: 199 }
     ],
-    sizes: ["S", "M", "L", "XL", "XXL"]
+    sizes: ["S", "M", "L", "XL"]
   },
   {
     id: "atlas-contrast",
@@ -137,7 +137,7 @@ const PRODUCTS = [
       { id: "hoodie", label: "Hoodie seul", price: 249 },
       { id: "pants", label: "Jogger seul", price: 199 }
     ],
-    sizes: ["S", "M", "L", "XL", "XXL"]
+    sizes: ["S", "M", "L", "XL"]
   }
 ];
 
@@ -146,5 +146,4 @@ const SIZE_GUIDE = [
   { size: "M", chest: "110", length: "70", waist: "76–86" },
   { size: "L", chest: "116", length: "72", waist: "82–92" },
   { size: "XL", chest: "122", length: "74", waist: "88–98" },
-  { size: "XXL", chest: "128", length: "76", waist: "94–104" }
 ];
